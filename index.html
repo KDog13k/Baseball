@@ -715,7 +715,7 @@ function rotateTicker() {
     contentEl.textContent = typeof msg.text === 'function' ? msg.text() : msg.text;
     tickerIndex++;
 }
-setInterval(rotateTicker, 7000);
+setInterval(rotateTicker, 12000);
 loadTodaysFact();
 
 document.addEventListener('DOMContentLoaded', async () => {
