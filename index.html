@@ -716,7 +716,7 @@ function rotateTicker() {
     tickerIndex++;
 }
 setInterval(rotateTicker, 12000);
-loadTodaysFact();
+// loadTodaysFact(); // On This Day paused for now - uncomment to re-enable
 
 document.addEventListener('DOMContentLoaded', async () => {
     await loadQuestions();
