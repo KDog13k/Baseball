@@ -65,10 +65,24 @@
         .position { position: absolute; width: 70px; height: 70px; background: linear-gradient(135deg, #ff4757, #c44569); border: 3px solid white; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; font-weight: bold; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 5px 15px rgba(0,0,0,0.5); font-size: 14px; z-index: 20; animation: popIn 0.5s ease-out; }
         @keyframes popIn { 0% { transform: scale(0); } 70% { transform: scale(1.1); } 100% { transform: scale(1); } }
         .position:hover { box-shadow: 0 8px 25px rgba(0,0,0,0.7); background: linear-gradient(135deg, #ff6b7a, #ee5a70); z-index: 25; }
-        .position.completed { background: linear-gradient(135deg, #2ecc71, #27ae60); cursor: not-allowed; border: 3px solid #2ecc71; box-shadow: 0 0 0 5px rgba(46, 204, 113, 0.5); animation: none !important; }
-        .position.completed:hover { transform: none; }
-        .position.incorrect { background: linear-gradient(135deg, #e74c3c, #c0392b); border: 3px solid #e74c3c; box-shadow: 0 0 0 5px rgba(231, 76, 60, 0.5); cursor: not-allowed; animation: none !important; }
-        .position.incorrect:hover { transform: none; }
+        .position.completed { background: linear-gradient(135deg, #2ecc71, #27ae60); cursor: pointer; border: 3px solid #2ecc71; box-shadow: 0 0 0 5px rgba(46, 204, 113, 0.5); animation: none !important; }
+        .position.completed:hover { transform: none; background: linear-gradient(135deg, #2ecc71, #27ae60); box-shadow: 0 0 0 5px rgba(255, 215, 0, 0.85), 0 8px 25px rgba(0,0,0,0.6); }
+        .position.incorrect { background: linear-gradient(135deg, #e74c3c, #c0392b); border: 3px solid #e74c3c; box-shadow: 0 0 0 5px rgba(231, 76, 60, 0.5); cursor: pointer; animation: none !important; }
+        .position.incorrect:hover { transform: none; background: linear-gradient(135deg, #e74c3c, #c0392b); box-shadow: 0 0 0 5px rgba(255, 215, 0, 0.85), 0 8px 25px rgba(0,0,0,0.6); }
+        /* magnifier badge: answered positions can be tapped to look at the question again */
+        .position.completed::after, .position.incorrect::after { content: '🔍'; position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 12px; background: rgba(0,0,0,0.85); border: 2px solid #fff; border-radius: 50%; }
+        .review-hint { color: rgba(255,255,255,0.65); font-size: 0.9rem; text-align: center; margin-top: 12px; }
+        .review-banner { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,215,0,0.6); border-radius: 10px; padding: 8px 14px; margin-bottom: 15px; color: #ffd700; font-size: 0.9rem; text-align: center; }
+        .review-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; padding: 12px 15px; border-radius: 10px; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.25); }
+        .review-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.7); }
+        .review-value { font-size: 1.1rem; font-weight: bold; color: white; }
+        .review-row.right { border-color: #2ecc71; background: rgba(46,204,113,0.25); }
+        .review-row.right .review-value { color: #2ecc71; }
+        .review-row.wrong { border-color: #e74c3c; background: rgba(231,76,60,0.25); }
+        .review-row.wrong .review-value { color: #ff9999; }
+        .review-row.answer { border-color: #2ecc71; }
+        .answer-option.review-option { cursor: default; animation: none; }
+        .answer-option.review-option:hover:not(.correct):not(.incorrect) { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); }
         .pos-pitcher { bottom: 42%; left: 50%; transform: translateX(-50%) !important; }
         .pos-catcher { bottom: 25%; left: 50%; transform: translateX(-50%) !important; }
         .pos-first { bottom: 45%; right: 28%; }
@@ -163,6 +177,7 @@
         @media (max-width: 768px) {
             .baseball-field { height: 400px; }
             .position { width: 50px; height: 50px; font-size: 11px; }
+            .position.completed::after, .position.incorrect::after { width: 20px; height: 20px; font-size: 10px; top: -7px; right: -7px; }
             .scoreboard { font-size: 0.85rem; padding: 15px; }
             .scoreboard-header { font-size: 1.3rem; }
             .score-row { grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -221,6 +236,7 @@
                     <li style="margin: 10px 0;">• Three wrong answers = inning over, bases cleared</li>
                     <li style="margin: 10px 0;">• Opponent scores on each wrong answer</li>
                     <li style="margin: 10px 0;">• Tie game triggers sudden-death tiebreaker</li>
+                    <li style="margin: 10px 0;">• Tap an answered position any time to look at its question again</li>
                     <li style="margin: 10px 0;">• Track your stats and unlock achievements</li>
                     <li style="margin: 10px 0;">• New questions three times a week - check back often!</li>
                 </ul>
@@ -285,6 +301,7 @@
                 <div class="position pos-right"    data-position="9" onclick="openQuestion(9, 'Right Field')"  style="bottom: 65%; right: 20%;"><div>RF</div></div>
             </div>
         </div>
+        <p class="review-hint">💡 Tap an answered position (🔍) to look at its question again.</p>
     </div>
 
     <!-- Game Over Screen -->
@@ -317,8 +334,10 @@
             <h3 id="positionTitle" class="position-title"></h3>
             <span id="difficultyBadge" class="difficulty-badge"></span>
         </div>
+        <div id="reviewBanner" class="review-banner" style="display:none">👀 Reviewing your answer. Nothing here changes your score.</div>
         <div id="questionText" class="question-text"></div>
         <div id="answerOptions" class="answer-options"></div>
+        <div id="reviewSection" style="display:none; margin-bottom: 15px;"></div>
         <div id="ffAnswerContainer" style="display:none; margin-bottom: 15px; position: relative;">
             <div style="margin-bottom: 8px; font-size: 0.95rem; color: rgba(255,255,255,0.8); font-weight: 500;">Type your answer:</div>
             <input type="text" id="ffAnswerInput" placeholder="e.g. Corbin Carroll" autocomplete="off"
@@ -329,7 +348,7 @@
         <div class="modal-buttons" style="display: flex; gap: 15px; margin-top: 25px; flex-wrap: wrap;">
             <button id="submitAnswer" onclick="submitAnswer()" disabled style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 15px 30px; border-radius: 10px; cursor: pointer; font-size: 1.1rem; font-weight: bold;">Submit Answer</button>
             <button id="continueBtn" style="display: none; background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; border: none; padding: 15px 30px; border-radius: 10px; cursor: pointer; font-size: 1.1rem; font-weight: bold;">Continue</button>
-            <button onclick="closeModal(); checkGameOver();" style="background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; border: none; padding: 15px 30px; border-radius: 10px; cursor: pointer; font-size: 1.1rem; font-weight: bold;">Close</button>
+            <button id="closeModalBtn" class="close-btn" onclick="handleModalClose()" style="background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; border: none; padding: 15px 30px; border-radius: 10px; cursor: pointer; font-size: 1.1rem; font-weight: bold;">Close</button>
         </div>
         <div id="resultMessage" style="display: none; margin-top: 20px; padding: 20px; border-radius: 10px; font-weight: bold; text-align: center; font-size: 1.2rem; color: white;"></div>
         <div id="explanationBox" class="explanation-box" style="display: none;"></div>
@@ -701,7 +720,8 @@ async function loadTodaysFact() {
 
 const tickerMessages = [
     { label: 'RULE', text: "A player's original name or 'Sr.' both count the same. 'Jr.' does not." },
-    { label: 'SCHEDULE', text: 'New questions every Tuesday, Friday and Sunday.' }
+    { label: 'SCHEDULE', text: 'New questions every Tuesday, Friday and Sunday.' },
+    { label: 'TIP', text: 'Tap an answered position on the field to look at its question again.' }
 ];
 let tickerIndex = 0;
 function rotateTicker() {
@@ -871,9 +891,14 @@ function updateDisplay() {
 
 // ─── Open Question ─────────────────────────────────────────────────────────────
 function openQuestion(position, positionName) {
+    if (gameState.gameOver) return;
+
+    // Already answered -> show it again, read-only
+    const answeredEntry = gameState.answerLog.find(e => e.position === positionName);
+    if (answeredEntry) { showReview(answeredEntry, positionName); return; }
+
     const posEl = document.querySelector(`[data-position="${position}"]`);
     if (posEl.classList.contains('completed') || posEl.classList.contains('incorrect')) return;
-    if (gameState.gameOver) return;
 
     gameState.currentPosition = position;
 
@@ -886,6 +911,9 @@ function openQuestion(position, positionName) {
 
 // ─── Display Question ──────────────────────────────────────────────────────────
 function displayQuestion(question, positionName, position) {
+    reviewMode = false;
+    document.getElementById('reviewBanner').style.display = 'none';
+    document.getElementById('reviewSection').style.display = 'none';
     document.getElementById('positionTitle').textContent = positionName
         ? positionName
         : '⚡ TIEBREAKER QUESTION';
@@ -1024,14 +1052,22 @@ function submitAnswer() {
     }
     const correctAnswerDisplay = q.type === 'ff' ? q.answer : q.options[q.correctIndex];
 
-    gameState.answerLog.push({
+    const logEntry = {
         position: q.position || 'Tiebreaker',
         question: q.question,
         userAnswer: userAnswerDisplay,
         correctAnswer: correctAnswerDisplay,
         isCorrect,
-        explanation: q.explanation || ''
-    });
+        explanation: q.explanation || '',
+        // extra detail so a position can be reviewed later
+        difficulty,
+        type: q.type,
+        options: q.type === 'ff' ? null : q.options,
+        correctIndex: q.type === 'ff' ? null : q.correctIndex,
+        userChoice: q.type === 'ff' ? null : gameState.selectedAnswer,
+        resultText: ''
+    };
+    gameState.answerLog.push(logEntry);
 
     if (gameState.currentPosition === 'tiebreaker') {
         handleTiebreakerResult(isCorrect, q);
@@ -1039,8 +1075,6 @@ function submitAnswer() {
     }
 
     const posEl = document.querySelector(`[data-position="${gameState.currentPosition}"]`);
-    posEl.setAttribute('onclick', '');
-
     let resultText = '';
 
     if (isCorrect) {
@@ -1116,6 +1150,7 @@ function submitAnswer() {
     msgEl.textContent = `${isCorrect ? '✓' : '✗'} ${resultText}`;
     msgEl.style.backgroundColor = isCorrect ? 'rgba(46,204,113,0.3)' : 'rgba(231,76,60,0.3)';
     msgEl.style.display = 'block';
+    logEntry.resultText = msgEl.textContent;
 
     // Explanation gets its own readable box, and only shows when real content exists
     const explBox = document.getElementById('explanationBox');
@@ -1227,7 +1262,110 @@ function closeModal() {
     document.getElementById('questionModal').style.display = 'none';
     clearInterval(gameState.timerInterval);
     document.getElementById('timer').style.display = 'none';
+    reviewMode = false;
+    document.getElementById('reviewBanner').style.display = 'none';
+    document.getElementById('reviewSection').style.display = 'none';
+    document.getElementById('reviewSection').innerHTML = '';
 }
+
+// ─── Review an answered question (read-only) ───────────────────────────────────
+let reviewMode = false;
+
+function addReviewRow(parent, label, value, cls) {
+    const row = document.createElement('div');
+    row.className = 'review-row' + (cls ? ' ' + cls : '');
+    const l = document.createElement('span'); l.className = 'review-label'; l.textContent = label;
+    const v = document.createElement('span'); v.className = 'review-value'; v.textContent = value;
+    row.appendChild(l); row.appendChild(v);
+    parent.appendChild(row);
+}
+
+function showReview(entry, positionName) {
+    reviewMode = true;
+    clearInterval(gameState.timerInterval);
+    document.getElementById('timer').style.display = 'none';
+
+    document.getElementById('positionTitle').textContent = positionName;
+    const diff = (entry.difficulty || '').toLowerCase();
+    const badge = document.getElementById('difficultyBadge');
+    badge.textContent = diff ? diff.toUpperCase() : '';
+    badge.className = diff ? `difficulty-badge ${diff}` : 'difficulty-badge';
+    document.getElementById('questionText').textContent = entry.question;
+    document.getElementById('reviewBanner').style.display = 'block';
+    document.getElementById('ffAnswerContainer').style.display = 'none';
+    document.getElementById('ffSuggestions').classList.remove('open');
+
+    const optsBox = document.getElementById('answerOptions');
+    const review = document.getElementById('reviewSection');
+    optsBox.innerHTML = '';
+    review.innerHTML = '';
+
+    const hasOptions = entry.type !== 'ff' && Array.isArray(entry.options);
+    if (hasOptions) {
+        optsBox.style.display = 'grid';
+        review.style.display = 'none';
+        entry.options.forEach((option, i) => {
+            const div = document.createElement('div');
+            div.className = 'answer-option review-option';
+            let text = option;
+            if (i === entry.correctIndex) { div.classList.add('correct'); text += ' ✓'; }
+            else if (i === entry.userChoice) { div.classList.add('incorrect'); text += ' ✗'; }
+            if (i === entry.userChoice) text += '  (your answer)';
+            div.textContent = text;
+            optsBox.appendChild(div);
+        });
+        if (entry.userChoice === null || entry.userChoice === undefined || entry.userChoice < 0) {
+            addReviewRow(review, 'Your answer', 'No answer (time ran out)', 'wrong');
+            review.style.display = 'block';
+        }
+    } else {
+        // free-form (or a saved game from before review details were stored)
+        optsBox.style.display = 'none';
+        review.style.display = 'block';
+        addReviewRow(review, 'Your answer', entry.userAnswer, entry.isCorrect ? 'right' : 'wrong');
+        if (!entry.isCorrect) {
+            const answers = String(entry.correctAnswer || '').split('|').map(a => a.trim()).filter(Boolean);
+            addReviewRow(review, answers.length > 1 ? 'Accepted answers' : 'Correct answer', answers.join(' or '), 'answer');
+        }
+    }
+
+    const msgEl = document.getElementById('resultMessage');
+    if (entry.resultText) {
+        // For free-form the result text already repeats the correct answer; show just the first line
+        msgEl.style.whiteSpace = 'pre-wrap';
+        msgEl.textContent = entry.resultText.split('\n\nCorrect answer:')[0];
+        msgEl.style.backgroundColor = entry.isCorrect ? 'rgba(46,204,113,0.3)' : 'rgba(231,76,60,0.3)';
+        msgEl.style.display = 'block';
+    } else {
+        msgEl.style.display = 'none';
+    }
+
+    const explBox = document.getElementById('explanationBox');
+    if (entry.explanation && entry.explanation.trim()) {
+        explBox.textContent = `📖 ${entry.explanation}`;
+        explBox.style.display = 'block';
+    } else {
+        explBox.style.display = 'none';
+    }
+
+    document.getElementById('submitAnswer').style.display = 'none';
+    document.getElementById('continueBtn').style.display = 'none';
+    document.getElementById('questionModal').style.display = 'block';
+}
+
+// Close: a review close never runs the end-of-game check
+function handleModalClose() {
+    const wasReview = reviewMode;
+    closeModal();
+    if (!wasReview) checkGameOver();
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && reviewMode) closeModal();
+});
+document.getElementById('questionModal').addEventListener('click', e => {
+    if (e.target.id === 'questionModal' && reviewMode) closeModal();
+});
 
 // ─── End Game ──────────────────────────────────────────────────────────────────
 function endGame() {
@@ -1395,7 +1533,6 @@ function attemptResumeGame() {
         const posEl = document.querySelector(`[data-position="${posNum}"]`);
         if (posEl) {
             posEl.classList.add(entry.isCorrect ? 'completed' : 'incorrect');
-            posEl.setAttribute('onclick', '');
         }
     });
 
